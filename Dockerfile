@@ -1,7 +1,10 @@
-# PROBLEM 5 (container hardening): runs as root and uses an unpinned "latest" image.
-FROM python:latest
+# Pinned base image, non-root user, and a health check.
+FROM python:3.12-slim
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
+RUN useradd --create-home appuser
+USER appuser
+HEALTHCHECK CMD python -c "import yaml" || exit 1
 CMD ["python", "app.py"]
