@@ -3,9 +3,8 @@ import subprocess
 import os
 import yaml
 
-# PROBLEM 1 (secret in code): a hard-coded password. The secrets scan should catch this.
-DB_PASSWORD = "SuperSecret123!"
-
+# PROBLEM 1 (secret in code): Password comes from the environment, never from code. 
+DB_PASSWORD = os.environ.get("DB_PASSWORD", "")
 
 def load_config(text):
     # PROBLEM 2 (unsafe code): yaml.load without a safe loader can run attacker code.
