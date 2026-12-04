@@ -1,0 +1,56 @@
+name: security-gates
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  secrets-scan:
+    name: Gate 1 - secrets in code
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install detect-secrets
+      - name: Fail if any secret is found
+        run: |
+          detect-secrets scan --all-files --exclude-files '^\.git/' > secrets.json
+          python -c "import json,sys; r=json.load(open('secrets.json'))['results']; print(json.dumps(r, indent=2)); sys.exit(1 if r else 0)"
+
+  code-scan:
+    name: Gate 2 - unsafe code (SAST)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install bandit
+      - name: Fail on medium or high severity findings
+        run: bandit -r . -ll
+
+  dependency-scan:
+    name: Gate 3 - vulnerable dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pip-audit
+      - name: Fail if a dependency has a known CVE
+        run: pip-audit -r requirements.txt
+
+  iac-scan:
+    name: Gate 4 - Dockerfile and Terraform
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install checkov
+      - name: Fail on insecure infrastructure code
+        run: checkov -d . --framework dockerfile,terraform --compact --quiet
