@@ -1,6 +1,6 @@
 """Tiny demo service for the DevSecOps pipeline lab."""
 import subprocess
-
+import os
 import yaml
 
 # PROBLEM 1 (secret in code): a hard-coded password. The secrets scan should catch this.
