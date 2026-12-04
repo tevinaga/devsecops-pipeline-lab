@@ -1,2 +1,2 @@
-# PROBLEM 4 (vulnerable dependency): this old PyYAML release has known CVEs.
-PyYAML==5.3
+# PROBLEM 4 (vulnerable dependency): Upgrade to a release with the known CVEs patched. 
+PyYAML==6.0.2
