@@ -1,0 +1,2 @@
+# PROBLEM 4 (vulnerable dependency): this old PyYAML release has known CVEs.
+PyYAML==5.3
