@@ -1,0 +1,7 @@
+# PROBLEM 5 (container hardening): runs as root and uses an unpinned "latest" image.
+FROM python:latest
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY app.py .
+CMD ["python", "app.py"]
